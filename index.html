@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<title>Zechior Ocean</title>
+<meta name="description" content="Conditions côtières indicatives (météo, mer, marée, soleil) pour quelques plages du Finistère, avec choix du lieu, de la date et de l'heure.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#0f4c5c,#0a2f39);--deep:light-dark(#0a3540,#061e25);--foam:light-dark(#eaf5f2,#d9ece8);
+--bg:light-dark(#eaf5f2,#08242b);--card:light-dark(#fff,#0f3843);--ink:light-dark(#0b2a31,#e6f2ef);
+--soft:light-dark(#4d6c72,#9dbcbc);--buoy:#ff5a36;--line:light-dark(#cfe3de,#1d4b56);
+--ok:#2f9e6e;--ko:#c2553d;--na:#8a8f98;--nuit:light-dark(#33475a,#1a2a3a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto}
+header{background:linear-gradient(var(--sea),var(--deep));color:#eaf5f2;padding:22px 18px 18px}
+h1{font:800 40px/1 "Big Shoulders Display",sans-serif;margin:0;letter-spacing:.3px}
+h1 span{color:var(--buoy)}
+.sous{opacity:.85;margin:4px 0 14px;font-size:15px}
+.champs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.champs label{display:grid;gap:4px;font-size:13px;opacity:.9}
+.champs .lieu{grid-column:1/-1}
+select,input{width:100%;min-height:44px;font:16px "Work Sans",sans-serif;color:#0b2a31;background:#eaf5f2;border:0;border-radius:12px;padding:8px 12px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
+main{padding:14px 14px 40px}
+h2{font:800 24px/1.1 "Big Shoulders Display",sans-serif;margin:22px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.statut{display:flex;align-items:center;gap:10px;font-weight:600}
+.statut i{width:14px;height:14px;border-radius:50%;flex:none}
+.raisons{color:var(--soft);font-size:14px;margin:4px 0 0}
+.grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.grille div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.grille b{display:block;font:800 26px/1 "Big Shoulders Display",sans-serif}
+.grille small{color:var(--soft);font-size:13px}
+.grille .large{grid-column:span 2}
+.nat{font-size:13px;color:var(--soft);margin-top:8px}
+.frise{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin-top:10px}
+.frise button{height:30px;border:0;border-radius:4px;padding:0;cursor:pointer}
+.frise button.sel{outline:3px solid var(--buoy);outline-offset:1px}
+.heures{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--soft);margin-top:8px}
+.leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.mar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mar div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.mar b{font:800 24px/1 "Big Shoulders Display",sans-serif;color:var(--buoy)}
+.mar small{display:block;color:var(--soft);font-size:13px}
+.ligne{margin:8px 0 0;font-size:15px}
+.avert{background:light-dark(#fff4e0,#3a2a12);border-left:4px solid #e0a030;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+.info{color:var(--soft);font-size:14px}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.seuils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seuils label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.seuils input{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button.btn{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--sea);color:#eaf5f2;font:600 15px "Work Sans",sans-serif;cursor:pointer;margin-top:10px}
+footer{font-size:13px;color:var(--soft);margin-top:24px}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Zechior <span>Ocean</span></h1>
+  <p class="sous">Conditions côtières indicatives · Finistère</p>
+  <div class="champs">
+    <label class="lieu">Lieu<select id="lieu"></select></label>
+    <label>Date<input type="date" id="date"></label>
+    <label>Heure<input type="time" id="heure" step="3600"></label>
+  </div>
+</header>
+<main>
+  <div class="card" id="cond"><p class="info">Chargement des prévisions…</p></div>
+  <h2>La journée heure par heure</h2>
+  <div class="card">
+    <div class="frise" id="frise"></div>
+    <div class="heures"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
+    <div class="leg"><span><b style="background:var(--ok)"></b>Dans vos seuils</span><span><b style="background:var(--ko)"></b>Hors seuils</span><span><b style="background:var(--na)"></b>Indéterminé</span><span><b style="background:var(--nuit)"></b>Nuit</span></div>
+  </div>
+  <h2>Marée et soleil</h2>
+  <div class="card" id="maree"></div>
+  <div class="avert">Information indicative issue de modèles numériques. Zechior Ocean ne garantit jamais qu'une sortie est sûre et ne remplace ni l'observation sur place, ni les bulletins officiels (Météo-France, SHOM), ni le jugement des pratiquants.</div>
+  <details>
+    <summary>Mes seuils (gardés sur ce téléphone)</summary>
+    <div class="card">
+      <div class="seuils" id="seuils"></div>
+      <label class="info"><input type="checkbox" id="jour" style="width:auto;min-height:0"> Uniquement de jour</label><br>
+      <button class="btn" id="enreg" type="button">Enregistrer</button>
+      <button class="btn" id="defaut" type="button" style="background:transparent;color:var(--ink);border:1px solid var(--line)">Valeurs d'origine</button>
+      <p class="info">Ces seuils filtrent les heures ; ils ne définissent pas la sécurité.</p>
+    </div>
+  </details>
+  <footer>
+    Météo et mer : <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), modèles Météo-France, ECMWF et autres. Courant et vagues : modèle à ~8 km, peu précis près des côtes. Marée : prévision harmonique à Brest calculée d'après les observations REFMAR © SHOM (Licence Ouverte 2.0), heure légale, hors effet météo ; pour une heure précise ailleurs, voir <a href="https://maree.shom.fr/">maree.shom.fr</a>. Positions des plages approximatives.
+  </footer>
+</main>
+</div>
+<script>
+{
+const SPOTS=[
+  {id:"le-conquet-blancs-sablons",nom:"Le Conquet — Blancs Sablons",lat:48.37,lon:-4.765},
+  {id:"plougonvelin-trez-hir",nom:"Plougonvelin — Trez-Hir",lat:48.345,lon:-4.7},
+  {id:"portsall",nom:"Portsall",lat:48.565,lon:-4.705},
+  {id:"landeda-sainte-marguerite",nom:"Landéda — Sainte-Marguerite",lat:48.605,lon:-4.6},
+  {id:"brest-moulin-blanc",nom:"Brest — Moulin Blanc",lat:48.393,lon:-4.43},
+  {id:"crozon-morgat",nom:"Crozon — Morgat",lat:48.225,lon:-4.5},
+  {id:"douarnenez-ris",nom:"Douarnenez — Plage du Ris",lat:48.085,lon:-4.295}
+];
+const DEF={vent_max:25,rafales_max:40,vagues_max:1.0,temperature_eau_min:11,courant_max:2.0,precipitations_max:2.0,jour_seulement:true};
+const NOMS_S={vent_max:"Vent max (km/h)",rafales_max:"Rafales max (km/h)",vagues_max:"Vagues max (m)",temperature_eau_min:"Eau min (°C)",courant_max:"Courant max (km/h)",precipitations_max:"Pluie max (mm/h)"};
+const CRIT=[["vent","vent_max","max","vent"],["rafales","rafales_max","max","rafales"],["vagues","vagues_max","max","vagues"],["eau","temperature_eau_min","min","eau"],["courant","courant_max","max","courant"],["pluie","precipitations_max","max","pluie"]];
+const CIEL={0:"Ciel clair",1:"Peu nuageux",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",56:"Bruine verglaçante",57:"Bruine verglaçante",61:"Pluie faible",63:"Pluie",65:"Pluie forte",66:"Pluie verglaçante",67:"Pluie verglaçante",71:"Neige faible",73:"Neige",75:"Neige forte",77:"Grains de neige",80:"Averses faibles",81:"Averses",82:"Averses violentes",85:"Averses de neige",86:"Averses de neige fortes",95:"Orage",96:"Orage avec grêle",99:"Orage avec forte grêle"};
+const LIB={ok:"Dans vos seuils",ko:"Hors de vos seuils",na:"Indéterminé (donnée manquante)",nuit:"Nuit"};
+const COUL={ok:"var(--ok)",ko:"var(--ko)",na:"var(--na)",nuit:"var(--nuit)"};
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let seuils=Object.assign({},DEF,store.get("zo-seuils")||{});
+let MAREES=null;const CACHE={};
+
+function aujourdhui(){return new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"})}
+function dateLongue(j){const d=new Date(j+"T12:00:00");return JOURS[d.getDay()]+" "+d.getDate()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
+
+function soleil(j,lat,lon){const r=Math.PI/180,T=((Date.parse(j+"T12:00:00Z")/864e5+2440587.5)-2451545)/36525;
+  const L0=(280.46646+T*(36000.76983+0.0003032*T))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*0.000042037;
+  const C=Math.sin(M*r)*(1.914602-T*0.004817)+Math.sin(2*M*r)*0.019993+Math.sin(3*M*r)*0.000289,om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*r);
+  const eps=23+(26+(21.448-T*46.815)/60)/60+0.00256*Math.cos(om*r),dec=Math.asin(Math.sin(eps*r)*Math.sin(lam*r)),y=Math.tan(eps*r/2)**2;
+  const eq=4/r*(y*Math.sin(2*L0*r)-2*e*Math.sin(M*r)+4*e*y*Math.sin(M*r)*Math.cos(2*L0*r)-0.5*y*y*Math.sin(4*L0*r)-1.25*e*e*Math.sin(2*M*r));
+  const h=(z,m)=>{const c=Math.cos(z*r)/(Math.cos(lat*r)*Math.cos(dec))-Math.tan(lat*r)*Math.tan(dec);if(Math.abs(c)>1)return null;
+    const mn=720-4*(lon+Math.acos(c)/r*(m?1:-1))-eq;return new Date(Date.parse(j+"T00:00:00Z")+mn*6e4).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"})};
+  return {aube:h(96,true),lever:h(90.833,true),coucher:h(90.833,false),fin:h(96,false)}}
+
+async function donnees(spot){
+  if(CACHE[spot.id])return CACHE[spot.id];
+  const base=`latitude=${spot.lat}&longitude=${spot.lon}&timezone=Europe%2FParis&past_days=1`;
+  const um=`https://api.open-meteo.com/v1/forecast?${base}&forecast_days=10&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,weather_code`;
+  const ux=`https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=8&hourly=wave_height,swell_wave_height,swell_wave_period,sea_surface_temperature,ocean_current_velocity`;
+  const [m,x]=await Promise.all([fetch(um).then(r=>r.ok?r.json():null).catch(()=>null),fetch(ux).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  const H={};
+  if(m&&m.hourly)m.hourly.time.forEach((t,i)=>{H[t]={air:m.hourly.temperature_2m[i],vent:m.hourly.wind_speed_10m[i],rafales:m.hourly.wind_gusts_10m[i],dir:m.hourly.wind_direction_10m[i],pluie:m.hourly.precipitation[i],code:m.hourly.weather_code[i]}});
+  if(x&&x.hourly)x.hourly.time.forEach((t,i)=>{const o=H[t]||(H[t]={});Object.assign(o,{vagues:x.hourly.wave_height[i],houle:x.hourly.swell_wave_height[i],periode:x.hourly.swell_wave_period[i],eau:x.hourly.sea_surface_temperature[i],courant:x.hourly.ocean_current_velocity[i]})});
+  const res={H,erreur:(!m?"météo indisponible":"")+(!x?(!m?", ":"")+"mer indisponible":""),heures:Object.keys(H).sort()};
+  if(m||x)CACHE[spot.id]=res;
+  return res;
+}
+
+function evaluer(h,inst,sol){
+  if(seuils.jour_seulement&&sol&&sol.lever&&sol.coucher){const hm=inst.slice(11,16);if(hm<sol.lever||hm>sol.coucher)return{st:"nuit",raisons:[],manq:[]}}
+  const raisons=[],manq=[];
+  for(const[k,s,sens,nom]of CRIT){const v=h[k],lim=seuils[s];if(lim==null||lim==="")continue;
+    if(v==null){manq.push(nom);continue}
+    if(sens==="max"&&v>lim)raisons.push(`${nom} ${v} > ${lim}`);else if(sens==="min"&&v<lim)raisons.push(`${nom} ${v} < ${lim}`)}
+  return{st:raisons.length?"ko":manq.length?"na":"ok",raisons,manq};
+}
+
+function fmt(v,d){return v==null?"—":Number(v).toFixed(d)}
+
+async function maj(){
+  const spot=SPOTS.find(s=>s.id===$("lieu").value)||SPOTS[0];
+  const j=$("date").value||aujourdhui();const hh=($("heure").value||"10:00").slice(0,2);const inst=`${j}T${hh}:00`;
+  store.set("zo-choix",{lieu:spot.id});
+  const sol=soleil(j,spot.lat,spot.lon);
+  afficherMaree(spot,j,sol);
+  $("cond").innerHTML='<p class="info">Chargement des prévisions…</p>';
+  const d=await donnees(spot);
+  const h=d.H[inst];
+  const passe=inst<new Date().toLocaleString("sv-SE",{timeZone:"Europe/Paris"}).slice(0,13).replace(" ","T")+":00";
+  let html=`<div class="info">${esc(spot.nom)} · ${esc(dateLongue(j))} à ${hh} h</div>`;
+  if(h&&(h.vent!=null||h.vagues!=null)){
+    const ev=evaluer(h,inst,sol);
+    const detail=ev.st==="nuit"?"Hors des heures de jour (réglage « uniquement de jour »).":ev.raisons.length?ev.raisons.join(" · "):ev.manq.length?"Manque : "+ev.manq.join(", "):"Toutes les valeurs disponibles respectent vos seuils.";
+    html+=`<div class="statut" style="margin-top:6px"><i style="background:${COUL[ev.st]}"></i>${LIB[ev.st]}</div><p class="raisons">${esc(detail)}</p>
+    <div class="grille">
+      <div><b>${fmt(h.vent,0)}</b><small>vent km/h</small></div><div><b>${fmt(h.rafales,0)}</b><small>rafales km/h</small></div><div><b>${fmt(h.air,0)}°</b><small>air</small></div>
+      <div class="large"><b>${esc(h.code==null?"—":CIEL[h.code]||"code "+h.code)}</b><small>ciel</small></div><div><b>${fmt(h.pluie,1)}</b><small>pluie mm/h</small></div>
+      <div><b>${fmt(h.vagues,1)}</b><small>vagues m</small></div><div><b>${fmt(h.houle,1)}</b><small>houle m · ${fmt(h.periode,0)} s</small></div><div><b>${fmt(h.eau,1)}°</b><small>eau</small></div>
+      <div><b>${fmt(h.courant,1)}</b><small>courant km/h</small></div>
+    </div>
+    <p class="nat">${passe?"Heure passée : analyse du modèle, pas une mesure.":"Prévision de modèle."} Courant : estimation peu fiable près des côtes.${d.erreur?" Attention : "+esc(d.erreur)+".":""}</p>`;
+  }else if(d.erreur&&!d.heures.length){
+    html+=`<p class="raisons">Prévisions injoignables (${esc(d.erreur)}). Vérifiez la connexion puis rechargez.</p>`;
+  }else{
+    const fin=d.heures.length?d.heures[d.heures.length-1]:null;
+    html+=passe?`<p class="raisons">Date passée : les données ne sont pas conservées.</p>`
+      :`<p class="raisons">Prévisions pas encore disponibles pour cette date${fin?" (elles vont jusqu'au "+esc(dateLongue(fin.slice(0,10)))+")":""}. Elles apparaissent environ 7 à 10 jours avant. La marée et le soleil sont déjà connus, ci-dessous.</p>`;
+  }
+  $("cond").innerHTML=html;
+  // frise du jour
+  let f="";for(let i=0;i<24;i++){const t=`${j}T${String(i).padStart(2,"0")}:00`,x=d.H[t];
+    const ev=x&&(x.vent!=null||x.vagues!=null)?evaluer(x,t,sol):{st:"na"};
+    const c=x?COUL[ev.st]:"var(--line)";
+    f+=`<button type="button" data-h="${i}" class="${i===+hh?"sel":""}" style="background:${c}" aria-label="${i} h : ${x?LIB[ev.st]:"pas de prévision"}"></button>`}
+  $("frise").innerHTML=f;
+}
+
+function afficherMaree(spot,j,sol){
+  let t=`<div class="mar">`;
+  const l=MAREES?MAREES.extremums.filter(e=>e[1].startsWith(j)):[];
+  const coef=(l.find(e=>e[3])||[])[3];
+  if(l.length){t+=l.map(e=>`<div><b>${e[0]} ${e[1].slice(11,16)}</b><small>${e[0]==="PM"?"pleine mer":"basse mer"} · ${fmt(e[2],1)} m</small></div>`).join("")}
+  t+=`</div>`;
+  if(!l.length)t=`<p class="info">${MAREES?"Marée non disponible pour cette date (prévision calculée jusqu'au "+esc(dateLongue(MAREES.extremums[MAREES.extremums.length-1][1].slice(0,10)))+").":"Marée en cours de chargement…"}</p>`;
+  else t+=`<p class="ligne">Coefficient : <b>${coef??"—"}</b> · référence Brest (ailleurs, décalage de quelques dizaines de minutes)</p>`;
+  t+=sol.lever?`<p class="ligne">Soleil : aube ${sol.aube} · lever <b>${sol.lever}</b> · coucher <b>${sol.coucher}</b> · nuit ${sol.fin}</p>`:"";
+  $("maree").innerHTML=t;
+}
+
+function seuilsUI(){
+  $("seuils").innerHTML=Object.keys(NOMS_S).map(k=>`<label>${NOMS_S[k]}<input type="number" step="0.1" inputmode="decimal" id="s-${k}" value="${esc(seuils[k])}"></label>`).join("");
+  $("jour").checked=!!seuils.jour_seulement;
+}
+$("enreg").addEventListener("click",()=>{for(const k of Object.keys(NOMS_S)){const v=$("s-"+k).value;seuils[k]=v===""?null:Number(v)}seuils.jour_seulement=$("jour").checked;store.set("zo-seuils",seuils);maj()});
+$("defaut").addEventListener("click",()=>{seuils=Object.assign({},DEF);store.set("zo-seuils",seuils);seuilsUI();maj()});
+$("frise").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("heure").value=String(b.dataset.h).padStart(2,"0")+":00";maj()});
+
+$("lieu").innerHTML=SPOTS.map(s=>`<option value="${s.id}">${esc(s.nom)}</option>`).join("");
+const choix=store.get("zo-choix");if(choix&&SPOTS.some(s=>s.id===choix.lieu))$("lieu").value=choix.lieu;
+$("date").value=aujourdhui();
+$("heure").value=String((new Date().getHours()+1)%24).padStart(2,"0")+":00";
+for(const id of ["lieu","date","heure"])$(id).addEventListener("change",maj);
+seuilsUI();
+fetch("marees_brest.json").then(r=>r.json()).then(m=>{MAREES=m;maj()}).catch(()=>{MAREES={extremums:[]};maj()});
+maj();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
